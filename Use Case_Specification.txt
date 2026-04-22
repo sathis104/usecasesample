@@ -1,0 +1,374 @@
+Use Case: Automated Extraction and Categorization of Invoices, Forms, Contracts, and Financial Statements.
+
+1. Purpose of the Application
+The purpose of this application is to demonstrate a complete Intelligent Document Processing (IDP) workflow using Syncfusion Smart Data Extractor for end to end automation and auto categories the documents:
+Upload ? Configure ? Extract ? Preview ? Validate ? Correct ? Export
+This demo must reflect real enterprise workflows in:
+•	Finance (AP invoice extraction)
+•	HR (form extraction)
+•	Legal (contract extraction)
+•	IT/Operations (report/statement extraction)
+
+2. Scope of the Application
+In Scope
+•	PDF & image ingestion (PDF, JPEG, PNG)
+•	Document structure extraction (text blocks, images, layout regions)
+•	Table extraction, including merged cells
+•	Form recognition + fillable PDF generation
+•	Page-range extraction
+•	Confidence scoring display
+•	JSON output generation
+•	UI to visualize extracted content
+•	Human-in-the-loop correction
+•	Export (JSON, CSV, Fillable PDF)
+? Out of Scope
+•	ERP/DMS/RPA integration
+•	Cloud AI processing (library is on prem)
+•	Multi-user authentication
+•	Handwriting recognition (not supported by library)
+
+3. Supported Document Types
+Invoices
+•	Vendor
+•	Invoice number, PO number
+•	Dates
+•	Totals
+•	Line item tables (merged cells supported)
+Structured Forms
+•	Labels and form fields
+•	Checkboxes
+•	Radio buttons
+•	Optional: Generate fillable PDF
+Contracts
+•	Headers / footers
+•	Paragraph blocks
+•	Clauses
+•	Metadata segments
+Financial Statements
+•	Multi-row, multi-column tables
+•	Merged cells
+•	Selective (page-range) extraction
+
+4. End-to-End Workflow
+1. Landing (Upload)
+2. Pre-Extraction Config
+3. Extraction Engine Running
+4. Extraction Preview Dashboard
+5. Human Review & Correction
+6. Export Results
+7. Document History
+This workflow reflects standard IDP processes across Finance, HR, Legal, Operations.
+
+5. Functional Requirements (FR)
+FR-01: Document Upload
+Users can upload PDF/JPEG/PNG via drag-and-drop or file browser.
+System must:
+•	Validate MIME type
+•	Generate DocumentID
+•	Persist file temporarily
+•	Move user to configuration
+FR-02: Pre-Extraction Configuration
+Users can configure extraction settings:
+Setting	Description
+Page selection	All pages or specific page range 
+Default: Page 1 
+Extraction mode	Full Structure / Tables / Forms
+Default: Full Structure
+Confidence threshold	0.0–1.0 slider
+Default: 0.7
+All settings must be passed to the extraction engine.
+FR-03: Extraction Engine (Syncfusion)
+System must perform the following:
+Structure extraction
+•	Detect text, images, tables, headers, footers, layout blocks
+Table extraction
+•	Detect table regions
+•	Extract merged cells
+•	Identify rows, columns, boundaries
+Form extraction
+•	Detect form fields
+•	Extract label-value pairs
+•	Generate fillable PDF (optional)
+Page-level control
+•	Extract only selected pages
+Confidence scoring
+•	Include score for each extracted element
+JSON output
+•	Clean, structured document output
+
+FR 04: Advanced Extraction Preview
+FR 04A: Layout Requirements
+LEFT PANEL — PDF Viewer
+Must support:
+•	Zoom controls (in/out/reset)
+•	Page navigation (previous/next)
+•	Bounding box overlays
+•	Highlight on hover
+•	Click-to-focus when a field on right is selected
+RIGHT PANEL — Tabbed Data Review
+Tabs required:
+Tab Name	Required Features
+FIELDS	Top-level extracted fields
+TABLES	Row/column layout, merged cells
+OCR	Raw text view
+JSON	Full structured JSON view
+CONFIDENCE	Heatmap overlay controls
+
+FR 04B: FIELDS TAB (NEW – required)
+The FIELDS tab is the default and must show a list of detected structured fields, similar to:
+•	amount_due
+•	invoice_date
+•	currency
+•	delivery_date
+•	taxes
+•	vendor_name
+Required UI:
+•	Document type dropdown
+•	Search/Filter input
+•	Confidence color icon
+•	Value display
+•	Click ? highlight bounding box on PDF
+•	Create New Field button (NEW requirement)
+Required functionality:
+•	Clicking field highlights bounding box
+•	User can override extracted value
+•	User can reassign bounding box to a different area
+
+FR 04C: TABLES TAB (UPDATED)
+Already supported, but now:
+Additional Requirements:
+•	Table selection dropdown
+•	Ability to highlight table region on PDF
+•	Hover ? highlight corresponding PDF coordinates
+•	Editable cells
+•	CSV export
+FR 04D: OCR TAB (NEW – required)
+This tab shows raw OCR output from Syncfusion or external OCR provider.
+Required Features:
+•	Page-wise OCR text
+•	Search (Ctrl+F style)
+•	Copy to clipboard
+•	Syntax highlighting
+FR 04E: JSON TAB
+FR 04F: CONFIDENCE TAB 
+Required features:
+•	Toggle bounding-box heatmap
+•	Color scheme: 
+o	Red = low
+o	Yellow = medium
+o	Green = high
+•	Confidence slider
+•	Re-run extraction button (optional)
+
+FR-05: Human Review (HITL)
+User can:
+•	Modify extracted fields
+•	Edit table rows
+•	Add comments
+•	Approve or reject extraction
+System must:
+•	Track before–after values
+•	Save corrections
+•	Produce final corrected JSON
+FR-06: Export
+User can export:
+•	JSON (full extraction)
+•	CSV (tables only)
+•	Fillable PDF (for forms)
+System also shows metadata:
+•	Document type
+•	Page count
+•	Avg confidence score
+FR-07: Document History
+User can view:
+•	Past extractions (thumbnail)
+•	Document type
+•	Processing date
+•	Confidence summary
+Actions:
+•	Re-open extraction
+•	Delete stored results
+6. Non-Functional Requirements (NFR)
+Performance
+•	Extraction per page = 3 seconds
+Reliability
+•	Show meaningful errors for corrupt or unsupported documents
+Security
+•	100% local processing (Syncfusion runs on-prem)
+Maintainability
+•	Services decoupled by extraction type
+Extensibility
+•	Add new templates with no code changes
+•	Support new file types in future
+
+7. System Architecture (Implementation Version)
++--------------------------------------+
+¦              FRONTEND                ¦
+¦   React              ¦
+¦  - Upload Screen                     ¦
+¦  - Extraction Dashboard              ¦
+¦  - Human Review                      ¦
+¦  - History                           ¦
++--------------------------------------+
+                 ?
++--------------------------------------+
+¦           BACKEND (API)              ¦
+¦  UploadController                    ¦
+¦  ExtractionController                ¦
+¦  ExportController                    ¦
++--------------------------------------+
+                 ?
++--------------------------------------+
+¦     Syncfusion Smart Data Extractor  ¦
+¦   - Structure Extraction             ¦
+¦   - Table Extraction                 ¦
+¦   - Form Extraction                  ¦
+¦   - Confidence Scoring               ¦
+¦   - JSON Builder                     ¦
++--------------------------------------+
+                 ?
++--------------------------------------+
+¦       Data Mapping & Validation      ¦
++--------------------------------------+
+                 ?
++--------------------------------------+
+¦     Output: JSON / CSV / PDF         ¦
++--------------------------------------+
+________________________________________
+8. Detailed Screen-by-Screen Specification (UX + Behavior)
+This is rewritten to be perfectly ready for implementation.
+Screen 01 – Landing & Upload
+UI Layout
+•	Header
+•	Drag & drop upload box
+•	Supported formats
+•	Sample document gallery
+Logic
+•	Validate file
+•	Generate DocumentID
+•	Store uploaded file
+•	Redirect to Pre Extraction Config screen
+Screen 02 – Pre-Extraction Configuration
+UI Layout
+Left: Static PDF thumbnail
+Right:
+•	Page selection
+•	Extraction mode dropdown
+•	Confidence slider
+•	Run Extraction button
+Logic
+•	Persist settings
+•	Build extraction configuration object
+•	Call extraction endpoint
+Screen 03 – Extraction Progress
+UI Layout
+•	Step loader
+•	“Detecting Structure…”
+•	“Extracting Tables…”
+•	“Extracting Fields…”
+•	“Applying Confidence Filter…”
+Logic
+•	Poll extraction job
+•	Redirect to Results Dashboard
+Screen 04 – Extraction Preview Dashboard
+UI Layout
+Left: Interactive PDF viewer
+Right: Tab panels
+Tabs:
+1.	Structure
+2.	Tables
+3.	Forms
+4.	JSON
+5.	Confidence Heatmap
+Logic
+•	Highlight clicked field
+•	Export JSON
+•	Export table CSV
+•	Adjust threshold and re-extract
+
+SCREEN 4 – Extraction Preview Dashboard (FULLY UPDATED)
+Left Panel
+•	PDF Rendering
+•	Blue bounding boxes
+•	Sync with right panel
+Right Panel Tabs
+1.	FIELDS (DEFAULT TAB – matches your screenshot)
+2.	TABLES
+3.	OCR
+4.	JSON
+5.	CONFIDENCE
+FIELDS Tab UI (Important)
+---------------------------------------------------
+| Document Type: [Invoice v]                     |
+| Search Field:  _______________________________  |
+|                                                 |
+| amount_due           $68.01        (88% ? )     |
+| amount_paid_since    -$12,045.66   (90% ? )     |
+| carrier              —              (—  )       |
+| currency             USD            (92% ? )    |
+| delivery_date        —              (—  )       |
+---------------------------------------------------
+[ + CREATE NEW FIELD ]
+Behavior:
+Click field ? highlight bounding box on left.
+
+Screen 05 – Human Review
+UI Layout
+•	Editable text fields
+•	Editable table
+•	Comments
+•	Approve & continue button
+Logic
+•	Save corrections
+•	Create reviewed JSON
+Screen 06 – Export
+UI Layout
+•	JSON export
+•	CSV export
+•	Fillable PDF export
+•	Metadata summary
+Screen 07 – History
+UI Layout
+•	Document cards
+•	Search
+•	Filter chips
+Logic
+•	Reload extraction
+•	Delete entry
+
+9. Acceptance Criteria (AC)
+AC1 - Table extraction accuracy - All columns + merged cells extracted properly.
+AC2 - Form field detection - Fields extracted + editable properly.
+AC3 – Confidence Scoring - Every extracted element has score
+AC4 – Page Range Control – Only Selected Pages processed
+AC5 – JSON Output – Clean Structured JSON produced
+AC6 - FIELDS tab displays extracted fields + values + confidence + bounding box linking.
+AC7 - OCR tab returns raw recognized text.
+AC8 - Confidence heatmap overlays confidence-based coloring on PDF.
+AC9 - ”Create New Field" allows user-defined schema extension.
+
+10. Final Deliverables Checklist (Implementation)
+Frontend
+•	Upload page
+•	Configuration page
+•	Extraction progress screen
+•	Dashboard
+•	Review screen
+•	History screen
+Backend
+•	UploadController
+•	ExtractionController
+•	ExportController
+Extraction Engine Integration
+•	Structure extraction
+•	Table extraction
+•	Forms extraction
+•	JSON builder
+•	Confidence scoring
+Output Formats
+•	JSON
+•	CSV
+•	Fillable PDF
+
+Reference Screenshot:
+ 
